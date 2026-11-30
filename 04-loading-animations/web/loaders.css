@@ -1,0 +1,635 @@
+/* ==========================================================================
+   Playful UI — 20 Loading Animations (Web)
+   Zero-dependency, customizable via CSS custom properties:
+     --pl-size: 64px;
+     --pl-color: #ffe600;
+     --pl-secondary: #ffffff;
+     --pl-track: rgba(255, 255, 255, 0.16);
+     --pl-speed: 1;
+   ========================================================================== */
+
+.pl-loader {
+  --pl-size: 64px;
+  --pl-color: #ffe600;
+  --pl-secondary: #ffffff;
+  --pl-track: rgba(255, 255, 255, 0.16);
+  --pl-speed: 1;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pl-size);
+  height: var(--pl-size);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.pl-loader *,
+.pl-loader *::before,
+.pl-loader *::after {
+  box-sizing: border-box;
+}
+
+/* 1. Dual Ring */
+.pl-dual-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.pl-dual-ring span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(var(--pl-size) * 0.08) solid transparent;
+  border-top-color: var(--pl-secondary);
+  border-left-color: var(--pl-secondary);
+  animation: pl-spin calc(1.1s / var(--pl-speed)) linear infinite;
+}
+.pl-dual-ring span:nth-child(2) {
+  inset: 18%;
+  border-top-color: var(--pl-color);
+  border-left-color: transparent;
+  border-right-color: var(--pl-color);
+  animation: pl-spin-reverse calc(1.5s / var(--pl-speed)) linear infinite;
+}
+
+/* 2. Wave Dots */
+.pl-wave-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pl-size) * 0.08);
+  width: 100%;
+  height: 100%;
+}
+.pl-wave-dots span {
+  width: calc(var(--pl-size) * 0.11);
+  height: calc(var(--pl-size) * 0.11);
+  border-radius: 50%;
+  background: var(--pl-secondary);
+  animation: pl-wave calc(1.1s / var(--pl-speed)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * (0.09s / var(--pl-speed)));
+}
+
+/* 3. Hourglass */
+.pl-hourglass {
+  width: 72%;
+  height: 72%;
+  animation: pl-hourglass-flip calc(2.4s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-hourglass .pl-sand-top {
+  transform-origin: 50% 48%;
+  animation: pl-sand-top calc(2.4s / var(--pl-speed)) linear infinite;
+}
+.pl-hourglass .pl-sand-bottom {
+  transform-origin: 50% 88%;
+  animation: pl-sand-bottom calc(2.4s / var(--pl-speed)) linear infinite;
+}
+.pl-hourglass .pl-sand-stream {
+  animation: pl-sand-stream calc(2.4s / var(--pl-speed)) linear infinite;
+}
+
+/* 4. Progress Ring */
+.pl-progress-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.pl-progress-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pl-progress-ring .pl-ring-track {
+  fill: none;
+  stroke: var(--pl-track);
+  stroke-width: 8;
+}
+.pl-progress-ring .pl-ring-fill {
+  fill: none;
+  stroke: var(--pl-secondary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+.pl-progress-ring .pl-ring-text {
+  position: absolute;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: calc(var(--pl-size) * 0.22);
+  font-weight: 700;
+  color: var(--pl-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. Striped Bar */
+.pl-striped-bar {
+  width: 100%;
+  height: calc(var(--pl-size) * 0.24);
+  border-radius: 999px;
+  background: var(--pl-track);
+  overflow: hidden;
+  padding: 2px;
+}
+.pl-striped-bar-fill {
+  height: 100%;
+  width: 55%;
+  border-radius: 999px;
+  background-color: var(--pl-color);
+  background-image: repeating-linear-gradient(
+    -55deg,
+    var(--pl-color),
+    var(--pl-color) 6px,
+    rgba(0, 0, 0, 0.22) 6px,
+    rgba(0, 0, 0, 0.22) 12px
+  );
+  background-size: 24px 24px;
+  animation:
+    pl-stripe-move calc(0.7s / var(--pl-speed)) linear infinite,
+    pl-bar-sweep calc(2.2s / var(--pl-speed)) ease-in-out infinite alternate;
+}
+
+/* 6. Heartbeat */
+.pl-heartbeat {
+  width: 100%;
+  height: 60%;
+}
+.pl-heartbeat .pl-hb-base {
+  fill: none;
+  stroke: var(--pl-track);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-heartbeat .pl-hb-pulse {
+  fill: none;
+  stroke: var(--pl-color);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 42 120;
+  animation: pl-dash-flow calc(1.5s / var(--pl-speed)) linear infinite;
+}
+
+/* 7. Square Grid */
+.pl-square-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--pl-size) * 0.08);
+  width: 72%;
+  height: 72%;
+}
+.pl-square-grid span {
+  border-radius: calc(var(--pl-size) * 0.04);
+  background: var(--pl-secondary);
+  animation: pl-grid-pop calc(1.6s / var(--pl-speed)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * (0.14s / var(--pl-speed)));
+}
+.pl-square-grid span.is-center {
+  background: var(--pl-color);
+  animation: none;
+}
+
+/* 8. Newton Cradle */
+.pl-newton-cradle {
+  position: relative;
+  width: 100%;
+  height: 82%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  border-top: calc(var(--pl-size) * 0.045) solid var(--pl-secondary);
+}
+.pl-newton-ball {
+  position: relative;
+  width: calc(var(--pl-size) * 0.14);
+  height: 80%;
+  transform-origin: top center;
+}
+.pl-newton-ball::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5px;
+  height: calc(100% - var(--pl-size) * 0.14);
+  background: var(--pl-track);
+  transform: translateX(-50%);
+}
+.pl-newton-ball::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--pl-size) * 0.14);
+  height: calc(var(--pl-size) * 0.14);
+  border-radius: 50%;
+  background: var(--pl-color);
+  transform: translateX(-50%);
+}
+.pl-newton-ball:first-child {
+  animation: pl-cradle-left calc(1.2s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-newton-ball:last-child {
+  animation: pl-cradle-right calc(1.2s / var(--pl-speed)) ease-in-out infinite;
+}
+
+/* 9. Clock Spin */
+.pl-clock-spin {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  border: calc(var(--pl-size) * 0.06) solid var(--pl-secondary);
+}
+.pl-clock-spin::before,
+.pl-clock-spin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: calc(var(--pl-size) * 0.055);
+  border-radius: 999px;
+  background: var(--pl-secondary);
+  transform-origin: bottom center;
+  transform: translateX(-50%);
+}
+.pl-clock-spin::before {
+  height: 32%;
+  animation: pl-clock-hand calc(1.2s / var(--pl-speed)) linear infinite;
+}
+.pl-clock-spin::after {
+  height: 22%;
+  background: var(--pl-secondary);
+  animation: pl-clock-hand calc(4.8s / var(--pl-speed)) linear infinite;
+}
+
+/* 10. Twin Squares */
+.pl-twin-squares {
+  position: relative;
+  width: 68%;
+  height: 68%;
+  display: grid;
+  place-items: center;
+}
+.pl-twin-squares span:first-child {
+  position: absolute;
+  inset: 0;
+  border: calc(var(--pl-size) * 0.08) solid var(--pl-color);
+  border-radius: calc(var(--pl-size) * 0.1);
+  animation: pl-spin calc(2s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-twin-squares span:last-child {
+  width: 44%;
+  height: 44%;
+  background: var(--pl-secondary);
+  border-radius: calc(var(--pl-size) * 0.06);
+  animation: pl-spin-reverse calc(2s / var(--pl-speed)) ease-in-out infinite;
+}
+
+/* 11. Stacking Blocks */
+.pl-stacking-blocks {
+  position: relative;
+  width: 68%;
+  height: 68%;
+}
+.pl-stacking-blocks span {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  height: 24%;
+  border-radius: calc(var(--pl-size) * 0.05);
+}
+.pl-stacking-blocks span:first-child {
+  background: var(--pl-secondary);
+  animation: pl-stack-top calc(1.6s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-stacking-blocks span:last-child {
+  background: var(--pl-color);
+  animation: pl-stack-bottom calc(1.6s / var(--pl-speed)) ease-in-out infinite;
+}
+
+/* 12. Wi-Fi Signal */
+.pl-wifi-signal {
+  width: 80%;
+  height: 80%;
+}
+.pl-wifi-signal .pl-wifi-dot {
+  fill: var(--pl-color);
+}
+.pl-wifi-signal .pl-wifi-arc {
+  fill: none;
+  stroke: var(--pl-track);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  animation: pl-wifi-pulse calc(1.5s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-wifi-signal .pl-wifi-arc-1 { animation-delay: 0s; }
+.pl-wifi-signal .pl-wifi-arc-2 { animation-delay: calc(0.25s / var(--pl-speed)); }
+.pl-wifi-signal .pl-wifi-arc-3 { animation-delay: calc(0.5s / var(--pl-speed)); }
+
+/* 13. Download Arrow */
+.pl-download-arrow {
+  width: 76%;
+  height: 76%;
+}
+.pl-download-arrow .pl-dl-tray {
+  fill: none;
+  stroke: var(--pl-secondary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-download-arrow .pl-dl-arrow {
+  fill: none;
+  stroke: var(--pl-secondary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: pl-dl-bounce calc(1.2s / var(--pl-speed)) ease-in-out infinite;
+}
+
+/* 14. Snake Path */
+.pl-snake-path {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--pl-size) * 0.07);
+  width: 78%;
+  height: 78%;
+}
+.pl-snake-path span {
+  border-radius: 50%;
+  background: var(--pl-track);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.pl-snake-path span.is-head {
+  background: var(--pl-color);
+  transform: scale(1.15);
+}
+.pl-snake-path span.is-tail-1 { background: var(--pl-secondary); opacity: 0.9; }
+.pl-snake-path span.is-tail-2 { background: var(--pl-secondary); opacity: 0.6; }
+.pl-snake-path span.is-tail-3 { background: var(--pl-secondary); opacity: 0.35; }
+
+/* 15. Search Lens */
+.pl-search-lens {
+  width: 72%;
+  height: 72%;
+  animation: pl-search-orbit calc(2s / var(--pl-speed)) ease-in-out infinite;
+}
+.pl-search-lens circle {
+  fill: color-mix(in srgb, var(--pl-color) 45%, transparent);
+  stroke: var(--pl-secondary);
+  stroke-width: 4;
+}
+.pl-search-lens line {
+  stroke: var(--pl-secondary);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+/* 16. Triangle Trace */
+.pl-triangle-trace {
+  width: 78%;
+  height: 78%;
+}
+.pl-triangle-trace .pl-tri-track {
+  fill: none;
+  stroke: var(--pl-track);
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+}
+.pl-triangle-trace .pl-tri-fill {
+  fill: none;
+  stroke: var(--pl-color);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 44 100;
+  animation: pl-tri-dash calc(1.4s / var(--pl-speed)) linear infinite;
+}
+
+/* 17. Ellipsis Text */
+.pl-ellipsis-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: calc(var(--pl-size) * 0.23);
+  font-weight: 700;
+  color: var(--pl-secondary);
+  white-space: nowrap;
+}
+.pl-ellipsis-text span {
+  display: inline-block;
+  width: calc(var(--pl-size) * 0.08);
+  height: calc(var(--pl-size) * 0.08);
+  border-radius: 50%;
+  background: var(--pl-color);
+  animation: pl-ellipsis-dot calc(1.2s / var(--pl-speed)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * (0.2s / var(--pl-speed)));
+}
+
+/* 18. Countdown */
+.pl-countdown {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.pl-countdown svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pl-countdown .pl-cd-track {
+  fill: none;
+  stroke: var(--pl-track);
+  stroke-width: 7;
+}
+.pl-countdown .pl-cd-arc {
+  fill: none;
+  stroke: var(--pl-secondary);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 50 180;
+  animation: pl-spin calc(1s / var(--pl-speed)) linear infinite;
+  transform-origin: 50% 50%;
+}
+.pl-countdown .pl-cd-num {
+  position: absolute;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: calc(var(--pl-size) * 0.34);
+  font-weight: 800;
+  color: var(--pl-secondary);
+}
+
+/* 19. 3D Cube */
+.pl-3d-cube {
+  width: 82%;
+  height: 82%;
+}
+.pl-3d-cube line {
+  stroke: var(--pl-color);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+/* 20. Progress Steps */
+.pl-progress-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4%;
+}
+.pl-step-node {
+  position: relative;
+  width: calc(var(--pl-size) * 0.22);
+  height: calc(var(--pl-size) * 0.22);
+  border-radius: 50%;
+  border: 2px solid var(--pl-secondary);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.pl-step-node.is-active {
+  background: var(--pl-color);
+  border-color: var(--pl-secondary);
+  transform: scale(1.1);
+}
+.pl-step-node.is-done {
+  background: var(--pl-color);
+  border-color: var(--pl-secondary);
+}
+.pl-step-line {
+  flex: 1;
+  height: 2.5px;
+  background: var(--pl-track);
+  position: relative;
+  overflow: hidden;
+}
+.pl-step-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pl-secondary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+.pl-step-line.is-filled::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+@keyframes pl-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pl-spin-reverse {
+  to { transform: rotate(-360deg); }
+}
+@keyframes pl-clock-hand {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+@keyframes pl-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--pl-size) * -0.18)); }
+}
+@keyframes pl-hourglass-flip {
+  0%, 75% { transform: rotate(0deg); }
+  90%, 100% { transform: rotate(180deg); }
+}
+@keyframes pl-sand-top {
+  0% { transform: scaleY(1); opacity: 1; }
+  70%, 100% { transform: scaleY(0.05); opacity: 0.2; }
+}
+@keyframes pl-sand-bottom {
+  0% { transform: scaleY(0.1); opacity: 0.4; }
+  70%, 100% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes pl-sand-stream {
+  0%, 68% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+@keyframes pl-stripe-move {
+  from { background-position: 0 0; }
+  to { background-position: 24px 0; }
+}
+@keyframes pl-bar-sweep {
+  0% { width: 22%; }
+  100% { width: 88%; }
+}
+@keyframes pl-dash-flow {
+  from { stroke-dashoffset: 162; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pl-grid-pop {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.35); opacity: 0.25; }
+}
+@keyframes pl-cradle-left {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(34deg); }
+}
+@keyframes pl-cradle-right {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  75% { transform: rotate(-34deg); }
+}
+@keyframes pl-stack-top {
+  0%, 100% { transform: translate(0, 12%); }
+  25% { transform: translate(24%, 12%); }
+  50% { transform: translate(24%, 180%); }
+  75% { transform: translate(0, 180%); }
+}
+@keyframes pl-stack-bottom {
+  0%, 100% { transform: translate(0, 180%); }
+  25% { transform: translate(-24%, 180%); }
+  50% { transform: translate(-24%, 12%); }
+  75% { transform: translate(0, 12%); }
+}
+@keyframes pl-wifi-pulse {
+  0%, 100% { stroke: var(--pl-track); }
+  35%, 65% { stroke: var(--pl-color); }
+}
+@keyframes pl-dl-bounce {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+}
+@keyframes pl-search-orbit {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(5px, -4px) rotate(6deg); }
+  50% { transform: translate(0, -7px) rotate(0deg); }
+  75% { transform: translate(-5px, -3px) rotate(-6deg); }
+}
+@keyframes pl-tri-dash {
+  from { stroke-dashoffset: 144; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pl-ellipsis-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  45% { transform: translateY(-5px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-loader {
+    --pl-speed: 0.25;
+  }
+}
+
+@media (forced-colors: active) {
+  .pl-loader {
+    forced-color-adjust: none;
+    --pl-color: Highlight;
+    --pl-secondary: CanvasText;
+    --pl-track: GrayText;
+  }
+}
