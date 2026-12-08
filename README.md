@@ -17,6 +17,7 @@ A curated collection of delightful, funny, and animated UI micro-interactions im
 | **Bouncy Bottom Navigation** | Web & Android | [Explore Component](./02-bouncy-bottom-nav) | ⏳ In Progress |
 | **Magic Add Button** | Web & Android | [Explore Component](./03-magic-add-button) | ⏳ In Progress |
 | **20 Loading Animations** | Web & Android (Compose) | [Explore Component](./04-loading-animations) | ✅ Ready |
+| **Peel-off Save Button** | Web & Android (Compose) | [Explore Component](./05-peel-save-button) | ✅ Ready |
 
 ---
 

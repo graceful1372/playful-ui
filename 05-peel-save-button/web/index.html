@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peel-off Save Button</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    /* Pill button base & natural interaction feedback */
+    .save-btn {
+      background: linear-gradient(180deg, #3b7bff 0%, #2563eb 100%);
+      box-shadow:
+        0 10px 24px -6px rgb(37 99 235 / 0.45),
+        0 2px 6px -1px rgb(37 99 235 / 0.25),
+        inset 0 1px 1px rgb(255 255 255 / 0.35);
+      transition:
+        box-shadow 150ms ease-out,
+        scale 150ms ease-out,
+        filter 150ms ease-out;
+    }
+
+    .save-btn.is-peeled:hover {
+      box-shadow:
+        0 14px 28px -6px rgb(37 99 235 / 0.55),
+        0 4px 10px -1px rgb(37 99 235 / 0.3),
+        inset 0 1px 1px rgb(255 255 255 / 0.45);
+    }
+
+    .save-btn.is-peeled:active {
+      scale: 0.97;
+    }
+
+    .save-btn:focus-visible,
+    .peel-tab:focus-visible,
+    .reset-btn:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 4px;
+    }
+
+    /* Protective film still adhered to the button */
+    .film-surface {
+      background:
+        linear-gradient(
+          115deg,
+          rgb(255 255 255 / 0.14) 0%,
+          rgb(255 255 255 / 0.32) 28%,
+          rgb(255 255 255 / 0.08) 44%,
+          rgb(255 255 255 / 0.24) 68%,
+          rgb(255 255 255 / 0.06) 100%
+        );
+      box-shadow:
+        inset 0 1px 1px rgb(255 255 255 / 0.6),
+        inset 0 -1px 2px rgb(0 0 0 / 0.08);
+      backdrop-filter: blur(0.4px);
+    }
+
+    /* Peeled-back translucent flap folding to the left */
+    .film-flap {
+      background:
+        linear-gradient(
+          90deg,
+          rgb(255 255 255 / 0.58) 0%,
+          rgb(241 245 249 / 0.42) 35%,
+          rgb(255 255 255 / 0.72) 78%,
+          rgb(226 232 240 / 0.85) 95%,
+          rgb(255 255 255 / 0.95) 100%
+        );
+      box-shadow:
+        -6px 8px 18px -4px rgb(15 23 42 / 0.16),
+        -2px 2px 6px rgb(15 23 42 / 0.08),
+        inset 2px 0 4px rgb(255 255 255 / 0.85),
+        inset -2px 0 5px rgb(148 163 184 / 0.35);
+      border: 1px solid rgb(255 255 255 / 0.75);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Fold crease highlight */
+    .film-crease {
+      background: linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0) 0%,
+        rgb(255 255 255 / 0.85) 55%,
+        rgb(59 130 246 / 0.25) 100%
+      );
+      box-shadow: 2px 0 8px rgb(15 23 42 / 0.18);
+    }
+
+    /* Pull tab with 3 grip ridges */
+    .peel-tab {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid rgb(203 213 225 / 0.9);
+      box-shadow:
+        0 2px 6px rgb(15 23 42 / 0.12),
+        inset 0 1px 0 rgb(255 255 255 / 0.9);
+      touch-action: none;
+    }
+
+    /* Text morph transition (Save -> Saved) */
+    .label-text {
+      transition: opacity 200ms ease-out;
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 260ms ease-out,
+          filter 260ms ease-out,
+          transform 260ms ease-out;
+      }
+    }
+
+    .label-hidden {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        filter: blur(4px);
+        transform: scale(0.94);
+      }
+    }
+
+    .label-visible {
+      opacity: 1;
+      @media (prefers-reduced-motion: no-preference) {
+        filter: blur(0);
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white flex flex-col items-center justify-center p-6 select-none">
+
+  <main class="flex flex-col items-center gap-10">
+    <!-- Interactive Peelable Button Container -->
+    <div id="peel-stage" class="relative flex items-center justify-center">
+      <!-- Save Button -->
+      <button
+        id="save-btn"
+        type="button"
+        aria-disabled="true"
+        class="save-btn relative w-[184px] h-[72px] rounded-full text-white font-semibold text-[22px] tracking-[-0.01em] flex items-center justify-center cursor-default"
+      >
+        <span id="label-save" class="label-text label-visible absolute">Save</span>
+        <span id="label-saved" class="label-text label-hidden absolute" aria-hidden="true">Saved</span>
+      </button>
+
+      <!-- Protective Film Layer (sits over the button) -->
+      <div
+        id="film-layer"
+        class="pointer-events-none absolute inset-0 rounded-full overflow-visible"
+      >
+        <!-- Adhered translucent film clipped from the right as it peels -->
+        <div
+          id="film-surface"
+          class="film-surface absolute inset-0 rounded-full"
+        ></div>
+
+        <!-- Peeled-back flap folding to the left -->
+        <div
+          id="film-flap"
+          class="film-flap hidden absolute top-0 bottom-0 rounded-l-full rounded-r-[4px]"
+        >
+          <div class="film-crease absolute top-0 bottom-0 right-0 w-[6px]"></div>
+        </div>
+
+        <!-- Draggable Pull Tab -->
+        <button
+          id="peel-tab"
+          type="button"
+          aria-label="Peel protective film to unlock Save button"
+          class="peel-tab pointer-events-auto absolute top-1/2 -translate-y-1/2 w-[18px] h-[24px] rounded-r-full flex items-center justify-center gap-[2px] cursor-grab active:cursor-grabbing"
+        >
+          <span class="w-[1.5px] h-[10px] rounded-full bg-slate-300"></span>
+          <span class="w-[1.5px] h-[10px] rounded-full bg-slate-300"></span>
+          <span class="w-[1.5px] h-[10px] rounded-full bg-slate-300"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle hint & reset control -->
+    <div class="flex flex-col items-center gap-3 text-center">
+      <p id="status-hint" class="text-sm text-slate-400">
+        Drag the right tab to the left to peel off the film
+      </p>
+      <button
+        id="reset-btn"
+        type="button"
+        class="reset-btn text-xs font-medium text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-full border border-slate-200 hover:border-slate-300 transition-colors"
+      >
+        Reset film
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const stage = document.getElementById('peel-stage');
+    const saveBtn = document.getElementById('save-btn');
+    const filmLayer = document.getElementById('film-layer');
+    const filmSurface = document.getElementById('film-surface');
+    const filmFlap = document.getElementById('film-flap');
+    const peelTab = document.getElementById('peel-tab');
+    const labelSave = document.getElementById('label-save');
+    const labelSaved = document.getElementById('label-saved');
+    const statusHint = document.getElementById('status-hint');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let isDragging = false;
+    let isPeeled = false;
+    let isSaved = false;
+    let startPointerX = 0;
+    let tabX = 0; // X position of the pull-tab relative to button left edge
+    let btnWidth = 184;
+    let animFrame = null;
+
+    function initGeometry() {
+      btnWidth = saveBtn.offsetWidth || 184;
+      if (!isPeeled) {
+        tabX = btnWidth;
+        renderPeel(tabX);
+      }
+    }
+
+    function renderPeel(currentTabX) {
+      // Clamp tabX so it can't go right of the button, and can go left past -btnWidth
+      const clampedTabX = Math.min(btnWidth, Math.max(-btnWidth * 1.15, currentTabX));
+      const draggedDist = btnWidth - clampedTabX;
+
+      // Physical fold line is halfway between right edge and pulled tab
+      const foldX = Math.max(0, btnWidth - draggedDist * 0.5);
+      const flapWidth = Math.max(0, foldX - clampedTabX);
+
+      // Clip the adhered film from the right edge up to foldX
+      const rightInset = Math.max(0, btnWidth - foldX);
+      filmSurface.style.clipPath = `inset(0 ${rightInset}px 0 0)`;
+
+      if (draggedDist <= 2) {
+        // Resting state on right edge
+        filmFlap.classList.add('hidden');
+        peelTab.style.left = `${btnWidth - 2}px`;
+        peelTab.classList.remove('rounded-l-full');
+        peelTab.classList.add('rounded-r-full');
+      } else {
+        // Peeled-back flap visible to the left of foldX
+        filmFlap.classList.remove('hidden');
+        filmFlap.style.left = `${foldX - flapWidth}px`;
+        filmFlap.style.width = `${flapWidth}px`;
+
+        // Slight perspective scale/curl feel on the flap
+        const progress = Math.min(1, draggedDist / (btnWidth * 2));
+        const subtleScaleY = 1 + Math.sin(progress * Math.PI) * 0.04;
+        filmFlap.style.transform = `scaleY(${subtleScaleY})`;
+
+        // Attach pull-tab to the left tip of the flap
+        peelTab.style.left = `${foldX - flapWidth - 16}px`;
+        peelTab.classList.remove('rounded-r-full');
+        peelTab.classList.add('rounded-l-full');
+      }
+    }
+
+    function animateTabTo(targetX, onComplete) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      if (prefersReducedMotion) {
+        tabX = targetX;
+        renderPeel(tabX);
+        if (onComplete) onComplete();
+        return;
+      }
+
+      function step() {
+        const diff = targetX - tabX;
+        if (Math.abs(diff) < 1) {
+          tabX = targetX;
+          renderPeel(tabX);
+          if (onComplete) onComplete();
+          return;
+        }
+        tabX += diff * 0.22;
+        renderPeel(tabX);
+        animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    function completePeel() {
+      isPeeled = true;
+      isDragging = false;
+      animateTabTo(-btnWidth * 1.1, () => {
+        filmLayer.style.transition = prefersReducedMotion ? 'none' : 'opacity 220ms ease-out, transform 220ms ease-out';
+        filmLayer.style.opacity = '0';
+        filmLayer.style.transform = prefersReducedMotion ? 'none' : 'translateX(-24px)';
+        filmLayer.style.pointerEvents = 'none';
+        peelTab.disabled = true;
+
+        saveBtn.setAttribute('aria-disabled', 'false');
+        saveBtn.classList.add('is-peeled', 'cursor-pointer');
+        saveBtn.classList.remove('cursor-default');
+        statusHint.textContent = 'Film removed! Now click Save';
+      });
+    }
+
+    peelTab.addEventListener('pointerdown', (e) => {
+      if (isPeeled) return;
+      if (animFrame) cancelAnimationFrame(animFrame);
+      isDragging = true;
+      startPointerX = e.clientX - tabX;
+      peelTab.setPointerCapture(e.pointerId);
+    });
+
+    peelTab.addEventListener('pointermove', (e) => {
+      if (!isDragging || isPeeled) return;
+      tabX = Math.min(btnWidth, e.clientX - startPointerX);
+      renderPeel(tabX);
+
+      // Auto-detach if pulled far enough to the left
+      const draggedDist = btnWidth - tabX;
+      if (draggedDist >= btnWidth * 1.75) {
+        completePeel();
+      }
+    });
+
+    function handlePointerRelease() {
+      if (!isDragging || isPeeled) return;
+      isDragging = false;
+      const draggedDist = btnWidth - tabX;
+
+      if (draggedDist >= btnWidth * 0.85) {
+        completePeel();
+      } else {
+        // Snap back to covered state
+        animateTabTo(btnWidth);
+      }
+    }
+
+    peelTab.addEventListener('pointerup', handlePointerRelease);
+    peelTab.addEventListener('pointercancel', handlePointerRelease);
+
+    // Keyboard support on the pull tab (Enter/Space peels it cleanly)
+    peelTab.addEventListener('click', (e) => {
+      if (e.detail === 0 && !isPeeled) {
+        completePeel();
+      }
+    });
+
+    // Save button click -> Save to Saved morph
+    saveBtn.addEventListener('click', () => {
+      if (!isPeeled || isSaved) return;
+      isSaved = true;
+
+      labelSave.classList.remove('label-visible');
+      labelSave.classList.add('label-hidden');
+      labelSave.setAttribute('aria-hidden', 'true');
+
+      labelSaved.classList.remove('label-hidden');
+      labelSaved.classList.add('label-visible');
+      labelSaved.setAttribute('aria-hidden', 'false');
+
+      statusHint.textContent = 'Saved!';
+    });
+
+    // Reset demo
+    resetBtn.addEventListener('click', () => {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      isPeeled = false;
+      isSaved = false;
+      isDragging = false;
+
+      filmLayer.style.transition = 'none';
+      filmLayer.style.opacity = '1';
+      filmLayer.style.transform = 'none';
+      peelTab.disabled = false;
+
+      saveBtn.setAttribute('aria-disabled', 'true');
+      saveBtn.classList.remove('is-peeled', 'cursor-pointer');
+      saveBtn.classList.add('cursor-default');
+
+      labelSaved.classList.remove('label-visible');
+      labelSaved.classList.add('label-hidden');
+      labelSaved.setAttribute('aria-hidden', 'true');
+
+      labelSave.classList.remove('label-hidden');
+      labelSave.classList.add('label-visible');
+      labelSave.setAttribute('aria-hidden', 'false');
+
+      statusHint.textContent = 'Drag the right tab to the left to peel off the film';
+      initGeometry();
+    });
+
+    initGeometry();
+  </script>
+</body>
+</html>
