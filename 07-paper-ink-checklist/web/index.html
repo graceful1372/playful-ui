@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · Paper & Ink Checklist — Playful UI</title>
+  <style>
+    :root {
+      --bg-desk: #13151b;
+      --paper-top: #fcf8ee;
+      --paper-mid: #f8f2e2;
+      --paper-bot: #f4ecda;
+      --paper-rule: #e7dfcb;
+      --margin-red: rgba(226, 138, 138, 0.65);
+      --ink-color: #1d5bff;
+      --ink-wash: rgba(29, 91, 255, 0.11);
+      --text-main: #231f1a;
+      --text-done: #7d7465;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #13151b 0%, #1a1d24 55%, #121419 100%);
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 20px 16px;
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 12px;
+    }
+
+    .ink-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ink-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #9ca3af;
+    }
+
+    .ink-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .ink-swatch.active {
+      transform: scale(1.18);
+      border: 2.5px solid #ffffff;
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d1d5db;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .notebook {
+      position: relative;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--paper-top), var(--paper-mid) 55%, var(--paper-bot));
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.55),
+        0 2px 6px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      overflow: hidden;
+      padding: 22px 0;
+    }
+
+    /* Double red notebook margin line */
+    .notebook::before,
+    .notebook::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .notebook::before {
+      left: 40px;
+      width: 1.5px;
+      background: var(--margin-red);
+    }
+
+    .notebook::after {
+      left: 43px;
+      width: 1px;
+      background: rgba(226, 138, 138, 0.35);
+    }
+
+    .notebook-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 20px 14px 52px;
+      border-bottom: 1.5px solid #d8ceb8;
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #9c8e78;
+      margin-bottom: 3px;
+    }
+
+    .title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #26211b;
+    }
+
+    .counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-color);
+      background: var(--ink-wash);
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .notes-list {
+      list-style: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .note-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 20px 16px 12px;
+      border-bottom: 1px solid var(--paper-rule);
+      cursor: crosshair;
+      user-select: none;
+      touch-action: none;
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    .note-row:last-child {
+      border-bottom: none;
+    }
+
+    .note-row.is-pressed {
+      transform: scale(0.985, 0.972) translateY(2.5px);
+      transition: transform 0.08s ease-out;
+    }
+
+    .note-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .checkbox-btn {
+      position: relative;
+      z-index: 4;
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .note-text {
+      position: relative;
+      z-index: 2;
+      font-size: 15.5px;
+      line-height: 1.4;
+      color: var(--text-main);
+      transition: color 0.3s ease;
+    }
+
+    .note-row.is-done .note-text {
+      color: var(--text-done);
+    }
+
+    .hint {
+      position: relative;
+      z-index: 2;
+      padding: 14px 20px 0 52px;
+      font-size: 11px;
+      color: #8c806c;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .note-row,
+      .note-row.is-pressed {
+        transition: none;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="toolbar">
+      <div class="ink-picker" role="radiogroup" aria-label="Ink color">
+        <span class="ink-label">INK</span>
+        <button class="ink-swatch active" type="button" data-color="#1D5BFF" data-wash="rgba(29,91,255,0.11)" style="background:#1D5BFF" aria-label="Royal Blue"></button>
+        <button class="ink-swatch" type="button" data-color="#0E9F6E" data-wash="rgba(14,159,110,0.11)" style="background:#0E9F6E" aria-label="Emerald"></button>
+        <button class="ink-swatch" type="button" data-color="#E03152" data-wash="rgba(224,49,82,0.11)" style="background:#E03152" aria-label="Crimson"></button>
+        <button class="ink-swatch" type="button" data-color="#C2640E" data-wash="rgba(194,100,14,0.11)" style="background:#C2640E" aria-label="Sepia"></button>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+        <button class="icon-btn" id="resetBtn" type="button" aria-label="Reset notes" title="Reset notes">↺</button>
+      </div>
+    </div>
+
+    <section class="notebook" aria-labelledby="notebook-title">
+      <header class="notebook-header">
+        <div>
+          <div class="eyebrow">NOTEBOOK · 07</div>
+          <h1 class="title" id="notebook-title">Daily Checklist</h1>
+        </div>
+        <div class="counter" id="counter">0 / 5</div>
+      </header>
+
+      <ul class="notes-list" id="notesList"></ul>
+
+      <p class="hint">Press &amp; drag across a note to ink it — or click the box</p>
+      <p class="visually-hidden" id="liveStatus" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const NOTES = [
+      "Sketch tactile pen-on-paper physics",
+      "Add paper dent & groove trail",
+      "Bloom ink color on completion",
+      "Animate hand-drawn checkmark",
+      "Ship Playful UI Episode 07"
+    ];
+
+    let inkColor = "#1D5BFF";
+    let inkWash = "rgba(29,91,255,0.11)";
+    let soundEnabled = true;
+
+    const audioCtx = typeof AudioContext !== "undefined" ? new AudioContext() : null;
+    let lastScratch = 0;
+
+    function playTone(durationMs, startFreq, endFreq, vol, noiseMix) {
+      if (!soundEnabled || !audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = noiseMix > 0.5 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + durationMs / 1000);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationMs / 1000);
+    }
+
+    const playTap = () => playTone(28, 320, 140, 0.08, 0.3);
+    const playBloom = () => playTone(95, 420, 760, 0.11, 0.1);
+    function playScratch() {
+      const t = performance.now();
+      if (t - lastScratch < 55) return;
+      lastScratch = t;
+      playTone(18, 900, 620, 0.035, 0.7);
+    }
+
+    const notesList = document.getElementById("notesList");
+    const counterEl = document.getElementById("counter");
+    const liveStatus = document.getElementById("liveStatus");
+    const rowStates = [];
+
+    function updateCounter() {
+      const done = rowStates.filter((s) => s.checked).length;
+      counterEl.textContent = `${done} / ${rowStates.length}`;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function createNoteRow(text, index) {
+      const li = document.createElement("li");
+      li.className = "note-row";
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "note-canvas";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "checkbox-btn";
+      btn.setAttribute("aria-label", `Mark "${text}" as done`);
+      btn.setAttribute("aria-pressed", "false");
+
+      const span = document.createElement("span");
+      span.className = "note-text";
+      span.textContent = text;
+
+      li.append(canvas, btn, span);
+      notesList.appendChild(li);
+
+      const state = {
+        li,
+        canvas,
+        btn,
+        text,
+        checked: false,
+        pressed: false,
+        pointer: { x: 0, y: 0 },
+        trail: [],
+        trailAlpha: 0,
+        bloom: 0,
+        strike: 0,
+        check: 0,
+        burst: 0,
+        droplets: Array.from({ length: 6 }, (_, i) => ({
+          angle: (i * 60 + Math.random() * 25) * (Math.PI / 180),
+          dist: 14 + Math.random() * 12,
+          r: 1.8 + Math.random() * 1.5
+        }))
+      };
+      rowStates.push(state);
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = li.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        draw();
+      }
+
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(li);
+
+      function draw() {
+        const ctx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Ink wash bloom
+        if (state.bloom > 0) {
+          ctx.fillStyle = inkWash;
+          ctx.globalAlpha = state.bloom;
+          ctx.fillRect(0, 0, w * state.bloom, h);
+          ctx.globalAlpha = 1;
+        }
+
+        // 2. Physical paper dent under finger
+        if (state.pressed) {
+          const grad = ctx.createRadialGradient(
+            state.pointer.x, state.pointer.y, 2,
+            state.pointer.x, state.pointer.y, 56
+          );
+          grad.addColorStop(0, "rgba(158,144,119,0.25)");
+          grad.addColorStop(0.5, "rgba(181,168,144,0.10)");
+          grad.addColorStop(1, "rgba(181,168,144,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(state.pointer.x, state.pointer.y, 56, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Pen groove & ink trail
+        if (state.trail.length >= 2 && state.trailAlpha > 0.01) {
+          const fade = state.checked ? (1 - state.strike * 0.65) * state.trailAlpha : state.trailAlpha;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          ctx.beginPath();
+          ctx.moveTo(state.trail[0].x, state.trail[0].y);
+          for (let i = 1; i < state.trail.length; i++) {
+            const p0 = state.trail[i - 1];
+            const p1 = state.trail[i];
+            ctx.quadraticCurveTo(p0.x, p0.y, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          }
+
+          // Paper groove shadow
+          ctx.strokeStyle = `rgba(181,167,140,${0.55 * fade})`;
+          ctx.lineWidth = 4.2;
+          ctx.stroke();
+
+          // Ink core transitioning to selected ink color
+          const rgb = hexToRgb(inkColor);
+          const r = Math.round(56 + (rgb.r - 56) * state.bloom);
+          const g = Math.round(51 + (rgb.g - 51) * state.bloom);
+          const b = Math.round(44 + (rgb.b - 44) * state.bloom);
+          ctx.strokeStyle = `rgba(${r},${g},${b},${(0.58 + 0.42 * state.bloom) * fade})`;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Clean organic strikethrough
+        if (state.strike > 0.01) {
+          const startX = 54;
+          const endX = w - 22;
+          const cy = h / 2 + 1;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(startX, cy + 1.2);
+          const steps = 14;
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            if (t > state.strike) break;
+            const x = startX + (endX - startX) * t;
+            const wave = Math.sin(t * Math.PI * 3) * 1.4;
+            ctx.lineTo(x, cy + wave);
+          }
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = inkColor;
+          ctx.globalAlpha = 0.22 * state.bloom;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Checkbox & hand-drawn checkmark
+        const boxCenterX = 25;
+        const boxCenterY = h / 2;
+        const boxSize = 20;
+        const bx = boxCenterX - boxSize / 2;
+        const by = boxCenterY - boxSize / 2;
+
+        ctx.save();
+        if (state.bloom > 0) {
+          ctx.fillStyle = inkColor;
+          ctx.globalAlpha = 0.14 * state.bloom;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxSize, boxSize, 6);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        const rgb = hexToRgb(inkColor);
+        const br = Math.round(140 + (rgb.r - 140) * state.bloom);
+        const bg = Math.round(128 + (rgb.g - 128) * state.bloom);
+        const bb = Math.round(108 + (rgb.b - 108) * state.bloom);
+        ctx.strokeStyle = `rgb(${br},${bg},${bb})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxSize, boxSize, 6);
+        ctx.stroke();
+
+        if (state.check > 0.01) {
+          const p1 = { x: bx + boxSize * 0.22, y: by + boxSize * 0.52 };
+          const p2 = { x: bx + boxSize * 0.43, y: by + boxSize * 0.74 };
+          const p3 = { x: bx + boxSize * 0.82, y: by + boxSize * 0.27 };
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          if (state.check <= 0.4) {
+            const t = state.check / 0.4;
+            ctx.lineTo(p1.x + (p2.x - p1.x) * t, p1.y + (p2.y - p1.y) * t);
+          } else {
+            ctx.lineTo(p2.x, p2.y);
+            const t = (state.check - 0.4) / 0.6;
+            ctx.lineTo(p2.x + (p3.x - p2.x) * t, p2.y + (p3.y - p2.y) * t);
+          }
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        }
+
+        // Ink droplets
+        if (state.burst > 0 && state.burst < 1 && state.checked) {
+          ctx.fillStyle = inkColor;
+          ctx.globalAlpha = (1 - state.burst) * 0.85;
+          state.droplets.forEach((d) => {
+            const r = d.dist * state.burst;
+            ctx.beginPath();
+            ctx.arc(
+              boxCenterX + Math.cos(d.angle) * r,
+              boxCenterY + Math.sin(d.angle) * r,
+              d.r * (1 - state.burst * 0.5),
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      let animId = null;
+      function animateTo(targets, duration = 420) {
+        if (animId) cancelAnimationFrame(animId);
+        const start = performance.now();
+        const initial = {
+          bloom: state.bloom,
+          strike: state.strike,
+          check: state.check,
+          trailAlpha: state.trailAlpha,
+          burst: state.burst
+        };
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const dur = reduce ? 60 : duration;
+
+        function step(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          for (const k of Object.keys(targets)) {
+            state[k] = initial[k] + (targets[k] - initial[k]) * ease;
+          }
+          draw();
+          if (t < 1) {
+            animId = requestAnimationFrame(step);
+          } else if (!state.checked && targets.trailAlpha === 0) {
+            state.trail = [];
+            draw();
+          }
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      function setChecked(nextChecked, fromAuto = false) {
+        state.checked = nextChecked;
+        li.classList.toggle("is-done", nextChecked);
+        btn.setAttribute("aria-pressed", String(nextChecked));
+        liveStatus.textContent = `${text} ${nextChecked ? "completed" : "unchecked"}`;
+        updateCounter();
+
+        if (nextChecked) {
+          if (fromAuto) {
+            const rect = li.getBoundingClientRect();
+            const cy = rect.height / 2;
+            state.trail = Array.from({ length: 12 }, (_, i) => {
+              const t = i / 11;
+              return {
+                x: 54 + (rect.width - 78) * t,
+                y: cy + Math.sin(t * Math.PI * 2.5) * 3
+              };
+            });
+            state.trailAlpha = 1;
+          }
+          state.burst = 0;
+          playBloom();
+          animateTo({ bloom: 1, strike: 1, check: 1, burst: 1 }, 440);
+        } else {
+          playTap();
+          animateTo({ bloom: 0, strike: 0, check: 0, trailAlpha: 0, burst: 0 }, 240);
+        }
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setChecked(!state.checked, true);
+      });
+
+      let dragging = false;
+      let minX = 0;
+      let maxX = 0;
+      let totalDist = 0;
+      let prevPt = null;
+
+      li.addEventListener("pointerdown", (e) => {
+        if (e.target === btn) return;
+        li.setPointerCapture(e.pointerId);
+        const rect = li.getBoundingClientRect();
+        const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        dragging = true;
+        state.pressed = true;
+        state.pointer = pt;
+        minX = pt.x;
+        maxX = pt.x;
+        totalDist = 0;
+        prevPt = pt;
+
+        if (!state.checked) {
+          state.trail = [pt];
+          state.trailAlpha = 1;
+        }
+        li.classList.add("is-pressed");
+        playTap();
+        draw();
+      });
+
+      li.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = li.getBoundingClientRect();
+        const pt = {
+          x: Math.max(8, Math.min(rect.width - 8, e.clientX - rect.left)),
+          y: Math.max(6, Math.min(rect.height - 6, e.clientY - rect.top))
+        };
+        const d = Math.hypot(pt.x - prevPt.x, pt.y - prevPt.y);
+        if (d > 3) {
+          totalDist += d;
+          minX = Math.min(minX, pt.x);
+          maxX = Math.max(maxX, pt.x);
+          state.pointer = pt;
+          if (!state.checked) {
+            state.trail.push(pt);
+            playScratch();
+          }
+          prevPt = pt;
+          draw();
+        }
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        state.pressed = false;
+        li.classList.remove("is-pressed");
+
+        const rect = li.getBoundingClientRect();
+        const span = maxX - minX;
+        const isTap = totalDist < 12;
+
+        if (!state.checked) {
+          if (span >= rect.width * 0.32) {
+            setChecked(true, false);
+          } else if (isTap) {
+            setChecked(true, true);
+          } else {
+            animateTo({ trailAlpha: 0 }, 280);
+          }
+        } else if (isTap || span >= rect.width * 0.25) {
+          setChecked(false, false);
+        } else {
+          draw();
+        }
+      }
+
+      li.addEventListener("pointerup", endDrag);
+      li.addEventListener("pointercancel", endDrag);
+
+      state.draw = draw;
+      state.reset = () => {
+        state.checked = false;
+        li.classList.remove("is-done");
+        btn.setAttribute("aria-pressed", "false");
+        state.trail = [];
+        state.trailAlpha = 0;
+        state.bloom = 0;
+        state.strike = 0;
+        state.check = 0;
+        state.burst = 0;
+        draw();
+      };
+
+      return state;
+    }
+
+    NOTES.forEach(createNoteRow);
+    updateCounter();
+
+    document.querySelectorAll(".ink-swatch").forEach((swatch) => {
+      swatch.addEventListener("click", () => {
+        document.querySelectorAll(".ink-swatch").forEach((s) => s.classList.remove("active"));
+        swatch.classList.add("active");
+        inkColor = swatch.dataset.color;
+        inkWash = swatch.dataset.wash;
+        document.documentElement.style.setProperty("--ink-color", inkColor);
+        document.documentElement.style.setProperty("--ink-wash", inkWash);
+        rowStates.forEach((s) => s.draw());
+      });
+    });
+
+    document.getElementById("soundToggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      rowStates.forEach((s) => s.reset());
+      updateCounter();
+      liveStatus.textContent = "All notes reset";
+    });
+  </script>
+</body>
+</html>

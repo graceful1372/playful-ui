@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import ir.brazandeh.funnycode.components.AnimatedDeleteButton
 import ir.brazandeh.funnycode.components.GravityPasswordLogin
 import ir.brazandeh.funnycode.components.LoadingAnimationsGallery
+import ir.brazandeh.funnycode.components.PaperInkChecklist
 import ir.brazandeh.funnycode.components.PeelSaveButton
 import ir.brazandeh.funnycode.ui.theme.FunnyCodeTheme
 
@@ -33,7 +34,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FunnyCodeTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                val tabs = listOf("Gravity Login", "Peel Save", "Loading (20)", "Delete Button")
+                val tabs = listOf("Paper Ink", "Gravity Login", "Peel Save", "Loading (20)", "Delete Button")
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
                             .background(Color(0xFF0B0F19))
                             .padding(innerPadding)
                     ) {
-                        SecondaryTabRow(
+                        SecondaryScrollableTabRow(
                             selectedTabIndex = selectedTab,
                             containerColor = Color(0xFF0B0F19),
                             contentColor = Color(0xFFFFE600)
@@ -60,8 +61,9 @@ class MainActivity : ComponentActivity() {
                         }
 
                         when (selectedTab) {
-                            0 -> GravityPasswordLogin(modifier = Modifier.fillMaxSize())
-                            1 -> Box(
+                            0 -> PaperInkChecklist(modifier = Modifier.fillMaxSize())
+                            1 -> GravityPasswordLogin(modifier = Modifier.fillMaxSize())
+                            2 -> Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(Color.White),
@@ -69,7 +71,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 PeelSaveButton()
                             }
-                            2 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
+                            3 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
                             else -> Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
