@@ -18,6 +18,7 @@ A curated collection of delightful, funny, and animated UI micro-interactions im
 | **Magic Add Button** | Web & Android | [Explore Component](./03-magic-add-button) | ⏳ In Progress |
 | **20 Loading Animations** | Web & Android (Compose) | [Explore Component](./04-loading-animations) | ✅ Ready |
 | **Peel-off Save Button** | Web & Android (Compose) | [Explore Component](./05-peel-save-button) | ✅ Ready |
+| **Gravity Password Drop** | Web & Android (Compose) | [Explore Component](./06-gravity-password-drop) | ✅ Ready |
 
 ---
 

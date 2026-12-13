@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playful Login — Gravity Password Drop</title>
+  <style>
+    :root {
+      --bg-base: #07090e;
+      --bg-radial-1: rgba(99, 102, 241, 0.14);
+      --bg-radial-2: rgba(16, 185, 129, 0.08);
+      --card-bg: #111520;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-highlight: rgba(255, 255, 255, 0.05);
+      --input-bg: #0a0d14;
+      --input-border: #232a3b;
+      --input-border-hover: #354059;
+      --input-focus: #818cf8;
+      --error: #f43f5e;
+      --error-glow: rgba(244, 63, 94, 0.22);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #090b10;
+      --btn-secondary-bg: #171c2a;
+      --btn-secondary-border: #283044;
+      --radius-card: 22px;
+      --radius-control: 12px;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-image:
+        radial-gradient(600px circle at 20% 15%, var(--bg-radial-1), transparent 60%),
+        radial-gradient(500px circle at 85% 85%, var(--bg-radial-2), transparent 60%);
+      position: relative;
+    }
+
+    /* Hides content visually while keeping it in the accessibility tree */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Physics overlay canvas */
+    #physics-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 10;
+      transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.is-dashboard {
+      max-width: 540px;
+    }
+
+    .demo-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .demo-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .demo-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .demo-subtitle code {
+      background: rgba(129, 140, 248, 0.14);
+      color: #a5b4fc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 var(--card-highlight);
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .card.is-hidden {
+      display: none;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #090b10;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.12);
+    }
+
+    .card-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .card-subheading {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .sound-toggle {
+      background: transparent;
+      border: 1px solid var(--input-border);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .sound-toggle:hover {
+      border-color: var(--input-border-hover);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .forgot-link {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .forgot-link:hover {
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: var(--radius-control);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
+    }
+
+    input.has-toggle {
+      padding-right: 44px;
+    }
+
+    input:hover {
+      border-color: var(--input-border-hover);
+    }
+
+    input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
+    }
+
+    /* Native :user-invalid + fallback + custom auth error */
+    input:is(:user-invalid, .user-invalid-fallback),
+    input.is-auth-error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px var(--error-glow);
+    }
+
+    input.is-auth-success {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px var(--success-glow);
+    }
+
+    input.is-dots-hidden {
+      color: transparent !important;
+      caret-color: transparent !important;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .toggle-pw:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 7px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--error);
+    }
+
+    input:is(:user-invalid, .user-invalid-fallback) ~ .error-msg,
+    .error-msg.is-visible {
+      display: block;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(9, 11, 16, 0.22);
+      border-top-color: #090b10;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .alt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 42px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 550;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
+    }
+
+    .btn-secondary:hover {
+      background: #1d2435;
+      border-color: #36415c;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.985);
+    }
+
+    /* Dashboard view */
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .dash-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      font-size: 1rem;
+    }
+
+    .dash-brand .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .btn-logout {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--btn-secondary-bg);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 550;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .btn-logout:hover {
+      color: var(--text-primary);
+      border-color: #3a4663;
+      background: #1e2536;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 96px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 8px;
+    }
+
+    .invoices-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .invoice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .invoice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .invoice-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .invoice-due {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .invoice-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .invoice-amount {
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 550;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .pill-btn:hover {
+      background: #232b3e;
+    }
+
+    .pill-paid {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--success);
+      padding: 0 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .btn-primary, .btn-secondary {
+        transition: none;
+      }
+      .spinner {
+        animation-duration: 1.5s;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="physics-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage" id="stage">
+    <header class="demo-header" id="demo-header">
+      <h1 class="demo-title">This login drops wrong passwords</h1>
+      <p class="demo-subtitle">
+        Demo password: <code>playful</code> — any other password drops!
+      </p>
+    </header>
+
+    <!-- LOGIN CARD -->
+    <section class="card" id="login-card" aria-label="Sign in">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 19V5h8a4 4 0 0 1 0 8H6" />
+              <path d="M13 13l5 6" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-heading">Log in to Tallyfold</h2>
+            <p class="card-subheading">Send invoices and see who has paid.</p>
+          </div>
+        </div>
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-label="Toggle sound effects" aria-pressed="true" title="Toggle sound effects">
+          <svg id="sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <div class="label-row">
+            <label for="email">Email</label>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="username"
+              spellcheck="false"
+              enterkeyhint="next"
+              value="mina@example.com"
+              data-error="email-error"
+              required
+            >
+          </div>
+          <div id="email-error" class="error-msg">Please enter a valid email address.</div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a href="#forgot" class="forgot-link" id="forgot-link">Forgot password?</a>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="has-toggle"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              value="wrongpassword"
+              data-error="password-error"
+              required
+            >
+            <button
+              type="button"
+              class="toggle-pw"
+              id="toggle-pw"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg id="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="password-error" class="error-msg">Wrong password. Try again.</div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">
+          Log in
+        </button>
+
+        <div class="divider">or</div>
+
+        <div class="alt-actions">
+          <button type="button" class="btn-secondary" id="passkey-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            Passkey
+          </button>
+          <button type="button" class="btn-secondary" id="email-link-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            Email link
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- DASHBOARD CARD -->
+    <section class="card is-hidden" id="dashboard-card" aria-label="Dashboard">
+      <div class="dash-top">
+        <div class="dash-brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 19V5h8a4 4 0 0 1 0 8H6" />
+              <path d="M13 13l5 6" />
+            </svg>
+          </div>
+          <span>Tallyfold</span>
+        </div>
+        <button type="button" class="btn-logout" id="logout-btn">Log out</button>
+      </div>
+
+      <div class="metric-label">Received in the last 30 days</div>
+      <div class="metric-value">$10,095</div>
+
+      <div class="chart-box">
+        <svg viewBox="0 0 460 88" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#818cf8" stop-opacity="0.35"></stop>
+              <stop offset="100%" stop-color="#818cf8" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M0,78 L55,70 L110,72 L165,58 L220,54 L275,38 L330,35 L395,18 L460,12 L460,88 L0,88 Z" fill="url(#chartGrad)"></path>
+          <path d="M0,78 L55,70 L110,72 L165,58 L220,54 L275,38 L330,35 L395,18 L460,12" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <div class="invoices-header">
+        <span>Invoices</span>
+        <span>All</span>
+      </div>
+      <div class="invoice-list" id="invoice-list">
+        <div class="invoice-row">
+          <div>
+            <div class="invoice-name">Marlow Studio</div>
+            <div class="invoice-due">Due Dec 12</div>
+          </div>
+          <div class="invoice-right">
+            <span class="invoice-amount">$1,840</span>
+            <button type="button" class="pill-btn">Mark paid</button>
+          </div>
+        </div>
+        <div class="invoice-row">
+          <div>
+            <div class="invoice-name">Fern &amp; Finch</div>
+            <div class="invoice-due">Due Dec 10</div>
+          </div>
+          <div class="invoice-right">
+            <span class="invoice-amount">$620</span>
+            <button type="button" class="pill-btn">Mark paid</button>
+          </div>
+        </div>
+        <div class="invoice-row">
+          <div>
+            <div class="invoice-name">Oakline Dental</div>
+            <div class="invoice-due">Paid Dec 5</div>
+          </div>
+          <div class="invoice-right">
+            <span class="invoice-amount">$2,150</span>
+            <span class="pill-paid">Paid</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const CORRECT_PASSWORD = 'playful';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // --- Accessible Error Announcement Sync ---
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.classList.add('visually-hidden');
+      document.body.append(announcer);
+
+      let announceTimer;
+      const announceText = (msg) => {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announceTimer = setTimeout(() => { announcer.textContent = msg; }, 120);
+      };
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      document.querySelectorAll('input').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+
+      // --- Sound Synthesizer (Web Audio API) ---
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      const soundToggle = document.getElementById('sound-toggle');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        soundIconOn.style.display = soundEnabled ? 'block' : 'none';
+        soundIconOff.style.display = soundEnabled ? 'none' : 'block';
+      });
+
+      const playPop = (speed = 180, pitchOffset = 0) => {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const baseFreq = 260 + Math.min(speed * 0.45, 320) + pitchOffset;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.045);
+
+          const vol = Math.min(0.06, Math.max(0.01, speed / 4500));
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } catch (_) {
+          // Ignore audio restrictions
+        }
+      };
+
+      const playSuccessChime = () => {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const now = audioCtx.currentTime + idx * 0.065;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          });
+        } catch (_) {}
+      };
+
+      // --- DOM References ---
+      const stage = document.getElementById('stage');
+      const demoHeader = document.getElementById('demo-header');
+      const loginCard = document.getElementById('login-card');
+      const dashboardCard = document.getElementById('dashboard-card');
+      const form = document.getElementById('login-form');
+      const emailInput = document.getElementById('email');
+      const emailError = document.getElementById('email-error');
+      const passwordInput = document.getElementById('password');
+      const passwordError = document.getElementById('password-error');
+      const togglePwBtn = document.getElementById('toggle-pw');
+      const eyeOpen = document.getElementById('eye-open');
+      const eyeClosed = document.getElementById('eye-closed');
+      const submitBtn = document.getElementById('submit-btn');
+      const passkeyBtn = document.getElementById('passkey-btn');
+      const emailLinkBtn = document.getElementById('email-link-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const canvas = document.getElementById('physics-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // --- Canvas Sizing ---
+      let dpr = window.devicePixelRatio || 1;
+      const resizeCanvas = () => {
+        dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // --- Password Visibility Toggle ---
+      togglePwBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        togglePwBtn.setAttribute('aria-pressed', String(isPassword));
+        togglePwBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        eyeOpen.style.display = isPassword ? 'none' : 'block';
+        eyeClosed.style.display = isPassword ? 'block' : 'none';
+      });
+
+      // Clear error visuals when user types
+      passwordInput.addEventListener('input', () => {
+        passwordInput.classList.remove('is-auth-error', 'is-auth-success', 'user-invalid-fallback');
+        passwordError.classList.remove('is-visible');
+        passwordInput.setAttribute('aria-invalid', 'false');
+        linkError(passwordInput, false);
+      });
+
+      emailInput.addEventListener('input', () => {
+        emailInput.classList.remove('user-invalid-fallback');
+        emailError.classList.remove('is-visible');
+        emailInput.setAttribute('aria-invalid', 'false');
+        linkError(emailInput, false);
+      });
+
+      // --- Dot Measurement Helper ---
+      const getPasswordDotPositions = (count) => {
+        const rect = passwordInput.getBoundingClientRect();
+        const style = getComputedStyle(passwordInput);
+        const paddingLeft = parseFloat(style.paddingLeft) || 14;
+        const paddingRight = parseFloat(style.paddingRight) || 44;
+        const usableWidth = rect.width - paddingLeft - paddingRight;
+
+        // Measure approximate bullet spacing in the current font
+        const measureCtx = document.createElement('canvas').getContext('2d');
+        measureCtx.font = `${style.fontSize} ${style.fontFamily}`;
+        const charWidth = measureCtx.measureText('•').width || 8.5;
+
+        const maxVisible = Math.min(count, Math.floor(usableWidth / Math.max(charWidth, 6)));
+        const cy = rect.top + rect.height / 2;
+        const positions = [];
+        for (let i = 0; i < maxVisible; i++) {
+          const cx = rect.left + paddingLeft + charWidth * (i + 0.5);
+          positions.push({ x: cx, y: cy });
+        }
+        return { positions, centerX: rect.left + rect.width / 2, centerY: cy };
+      };
+
+      // --- Physics Engine ---
+      let particles = [];
+      let mergeDots = [];
+      let rafId = null;
+      let lastTime = 0;
+
+      const getColliders = () => {
+        const elements = [submitBtn, passkeyBtn, emailLinkBtn];
+        const colliders = elements.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, type: 'button' };
+        });
+        const cardRect = loginCard.getBoundingClientRect();
+        // Bottom lip of the card acts as a final bounce ledge before dots roll off
+        colliders.push({
+          left: cardRect.left + 12,
+          right: cardRect.right - 12,
+          top: cardRect.bottom - 2,
+          bottom: cardRect.bottom + 14,
+          type: 'ledge'
+        });
+        return colliders;
+      };
+
+      const spawnGravityDrop = (count) => {
+        const { positions } = getPasswordDotPositions(count);
+        if (positions.length === 0) return;
+
+        particles = positions.map((pos, idx) => ({
+          x: pos.x,
+          y: pos.y,
+          vx: (Math.random() - 0.5) * 140 + (idx - positions.length / 2) * 10,
+          vy: -55 - Math.random() * 85,
+          radius: 4.2,
+          alpha: 1,
+          bounces: 0,
+          ledgeHit: false,
+          age: 0,
+          pitchOffset: (idx % 6) * 28,
+          delay: idx * 0.012
+        }));
+
+        if (!rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tickPhysics);
+        }
+      };
+
+      const spawnMergeAnimation = (count, onDone) => {
+        const { positions, centerX, centerY } = getPasswordDotPositions(count);
+        if (positions.length === 0) {
+          onDone();
+          return;
+        }
+
+        const startTime = performance.now();
+        const duration = 360;
+        mergeDots = positions.map((pos) => ({
+          startX: pos.x,
+          startY: pos.y,
+          x: pos.x,
+          y: pos.y,
+          targetX: centerX,
+          targetY: centerY,
+          radius: 4.2
+        }));
+
+        const animateMerge = (now) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Ease out back/cubic
+          const ease = 1 - Math.pow(1 - t, 3);
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+          for (const d of mergeDots) {
+            d.x = d.startX + (d.targetX - d.startX) * ease;
+            d.y = d.startY + (d.targetY - d.startY) * ease;
+            const r = d.radius * (1 + 0.15 * Math.sin(t * Math.PI));
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateMerge);
+          } else {
+            // Keep single merged dot briefly
+            setTimeout(() => {
+              ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+              onDone();
+            }, 260);
+          }
+        };
+
+        requestAnimationFrame(animateMerge);
+      };
+
+      const tickPhysics = (now) => {
+        const dt = Math.min(0.032, (now - lastTime) / 1000);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        const gravity = 1520;
+        const colliders = getColliders();
+        const cardRect = loginCard.getBoundingClientRect();
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (p.delay > 0) {
+            p.delay -= dt;
+            // Draw dot still waiting to drop
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(248, 250, 252, ${p.alpha})`;
+            ctx.fill();
+            continue;
+          }
+
+          p.age += dt;
+          p.vy += gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          // Collide with buttons & card ledge
+          for (const col of colliders) {
+            if (col.type === 'ledge' && p.ledgeHit) continue;
+
+            const closestX = Math.max(col.left, Math.min(p.x, col.right));
+            const closestY = Math.max(col.top, Math.min(p.y, col.bottom));
+            const dx = p.x - closestX;
+            const dy = p.y - closestY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < p.radius * p.radius) {
+              const dist = Math.sqrt(distSq) || 0.001;
+              const nx = dx / dist;
+              const ny = dy / dist;
+
+              // Push particle out of collider
+              p.x = closestX + nx * (p.radius + 0.5);
+              p.y = closestY + ny * (p.radius + 0.5);
+
+              // Reflect velocity
+              const dot = p.vx * nx + p.vy * ny;
+              if (dot < 0) {
+                const restitution = col.type === 'ledge' ? 0.38 : 0.58;
+                p.vx -= (1 + restitution) * dot * nx;
+                p.vy -= (1 + restitution) * dot * ny;
+
+                if (col.type === 'ledge') {
+                  p.ledgeHit = true;
+                  p.vy = Math.min(p.vy, -90);
+                } else if (ny < -0.5) {
+                  // Push dots outward toward the nearest edge of the button so they never stall or jitter on top
+                  const center = (col.left + col.right) / 2;
+                  const dir = p.x < center ? -1 : 1;
+                  const minSlide = 145 + Math.random() * 65;
+                  if (Math.abs(p.vx) < minSlide || Math.sign(p.vx) !== dir) {
+                    p.vx = dir * minSlide;
+                  }
+                  if (p.vy > -95) {
+                    p.vy = -95 - Math.random() * 45;
+                  }
+                }
+
+                const impactSpeed = Math.abs(dot);
+                if (impactSpeed > 75 && p.bounces < 4) {
+                  playPop(impactSpeed, p.pitchOffset);
+                  p.bounces++;
+                }
+              }
+            }
+          }
+
+          // Fade out below the card or after max lifetime
+          if (p.y > cardRect.bottom + 10 || p.age > 1.8) {
+            p.alpha -= dt * 2.6;
+          }
+
+          if (p.alpha <= 0 || p.y > window.innerHeight + 30) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(248, 250, 252, ${p.alpha})`;
+          ctx.fill();
+        }
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(tickPhysics);
+        } else {
+          rafId = null;
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      };
+
+      // --- Form Submission ---
+      let isSubmitting = false;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        // Validate email natively first
+        if (!emailInput.validity.valid) {
+          emailInput.classList.add('user-invalid-fallback');
+          emailError.classList.add('is-visible');
+          emailInput.setAttribute('aria-invalid', 'true');
+          linkError(emailInput, true);
+          emailInput.focus();
+          return;
+        }
+
+        if (!passwordInput.value) {
+          passwordInput.classList.add('user-invalid-fallback');
+          passwordError.textContent = 'Please enter your password.';
+          passwordError.classList.add('is-visible');
+          passwordInput.setAttribute('aria-invalid', 'true');
+          linkError(passwordInput, true);
+          passwordInput.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Logging in';
+
+        // Simulated auth check
+        setTimeout(() => {
+          const entered = passwordInput.value;
+
+          if (entered === CORRECT_PASSWORD) {
+            passwordInput.classList.remove('is-auth-error');
+            passwordInput.classList.add('is-auth-success', 'is-dots-hidden');
+            passwordError.classList.remove('is-visible');
+            passwordInput.setAttribute('aria-invalid', 'false');
+            linkError(passwordInput, false);
+
+            submitBtn.textContent = 'Welcome back';
+            playSuccessChime();
+
+            const finishLogin = () => {
+              loginCard.classList.add('is-hidden');
+              demoHeader.style.display = 'none';
+              stage.classList.add('is-dashboard');
+              dashboardCard.classList.remove('is-hidden');
+              isSubmitting = false;
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Log in';
+              passwordInput.classList.remove('is-auth-success', 'is-dots-hidden');
+            };
+
+            if (prefersReducedMotion || passwordInput.type !== 'password') {
+              setTimeout(finishLogin, 350);
+            } else {
+              spawnMergeAnimation(entered.length, finishLogin);
+            }
+          } else {
+            // Wrong password -> Gravity drop!
+            const pwLen = entered.length;
+            if (!prefersReducedMotion) {
+              spawnGravityDrop(pwLen);
+            }
+
+            passwordInput.value = '';
+            passwordInput.classList.add('is-auth-error');
+            passwordError.textContent = 'Wrong password. Try again.';
+            passwordError.classList.add('is-visible');
+            passwordInput.setAttribute('aria-invalid', 'true');
+            linkError(passwordInput, true);
+            announceText('Wrong password. Try again.');
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Log in';
+            isSubmitting = false;
+            passwordInput.focus();
+          }
+        }, 420);
+      });
+
+      // --- Dashboard Interactions ---
+      document.getElementById('invoice-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        const paidLabel = document.createElement('span');
+        paidLabel.className = 'pill-paid';
+        paidLabel.textContent = 'Paid';
+        btn.replaceWith(paidLabel);
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        dashboardCard.classList.add('is-hidden');
+        stage.classList.remove('is-dashboard');
+        demoHeader.style.display = 'block';
+        loginCard.classList.remove('is-hidden');
+        passwordInput.value = '';
+        passwordInput.classList.remove('is-auth-error', 'is-auth-success', 'is-dots-hidden');
+        passwordError.classList.remove('is-visible');
+        passwordInput.focus();
+      });
+
+      // Secondary demo buttons feedback
+      passkeyBtn.addEventListener('click', () => {
+        announceText('Passkey prompt is simulated in this demo.');
+        passwordInput.value = CORRECT_PASSWORD;
+        form.requestSubmit();
+      });
+
+      emailLinkBtn.addEventListener('click', () => {
+        announceText('Magic email link sent to ' + emailInput.value);
+        emailLinkBtn.textContent = 'Link sent!';
+        setTimeout(() => {
+          emailLinkBtn.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            Email link`;
+        }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

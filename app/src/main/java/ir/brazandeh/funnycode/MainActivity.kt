@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import ir.brazandeh.funnycode.components.AnimatedDeleteButton
+import ir.brazandeh.funnycode.components.GravityPasswordLogin
 import ir.brazandeh.funnycode.components.LoadingAnimationsGallery
 import ir.brazandeh.funnycode.components.PeelSaveButton
 import ir.brazandeh.funnycode.ui.theme.FunnyCodeTheme
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FunnyCodeTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                val tabs = listOf("Peel Save", "Loading (20)", "Delete Button")
+                val tabs = listOf("Gravity Login", "Peel Save", "Loading (20)", "Delete Button")
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -59,7 +60,8 @@ class MainActivity : ComponentActivity() {
                         }
 
                         when (selectedTab) {
-                            0 -> Box(
+                            0 -> GravityPasswordLogin(modifier = Modifier.fillMaxSize())
+                            1 -> Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(Color.White),
@@ -67,7 +69,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 PeelSaveButton()
                             }
-                            1 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
+                            2 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
                             else -> Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
