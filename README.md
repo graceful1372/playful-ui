@@ -14,7 +14,7 @@ A curated collection of delightful, funny, and animated UI micro-interactions im
 | Component | Platforms | Code & Guide | Status |
 |:---|:---:|:---:|:---:|
 | **Animated Delete Button** | Web & Android (Compose) | [Explore Component](./01-animated-delete-button) | ✅ Ready |
-| **Bouncy Bottom Navigation** | Web & Android | [Explore Component](./02-bouncy-bottom-nav) | ⏳ In Progress |
+| **Bouncy Bottom Navigation** | Web & Android (Compose) | [Explore Component](./02-bouncy-bottom-nav) | ✅ Ready |
 | **Magic Add Button** | Web & Android | [Explore Component](./03-magic-add-button) | ⏳ In Progress |
 | **20 Loading Animations** | Web & Android (Compose) | [Explore Component](./04-loading-animations) | ✅ Ready |
 | **Peel-off Save Button** | Web & Android (Compose) | [Explore Component](./05-peel-save-button) | ✅ Ready |

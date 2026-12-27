@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import ir.brazandeh.funnycode.components.AnimatedDeleteButton
+import ir.brazandeh.funnycode.components.BouncyBottomNavGallery
 import ir.brazandeh.funnycode.components.GravityPasswordLogin
 import ir.brazandeh.funnycode.components.LoadingAnimationsGallery
 import ir.brazandeh.funnycode.components.PaperInkChecklist
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FunnyCodeTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                val tabs = listOf("Paper Ink", "Gravity Login", "Peel Save", "Loading (20)", "Delete Button")
+                val tabs = listOf("Bottom Nav (6)", "Paper Ink", "Gravity Login", "Peel Save", "Loading (20)", "Delete Button")
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -61,9 +62,10 @@ class MainActivity : ComponentActivity() {
                         }
 
                         when (selectedTab) {
-                            0 -> PaperInkChecklist(modifier = Modifier.fillMaxSize())
-                            1 -> GravityPasswordLogin(modifier = Modifier.fillMaxSize())
-                            2 -> Box(
+                            0 -> BouncyBottomNavGallery(modifier = Modifier.fillMaxSize())
+                            1 -> PaperInkChecklist(modifier = Modifier.fillMaxSize())
+                            2 -> GravityPasswordLogin(modifier = Modifier.fillMaxSize())
+                            3 -> Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(Color.White),
@@ -71,7 +73,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 PeelSaveButton()
                             }
-                            3 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
+                            4 -> LoadingAnimationsGallery(modifier = Modifier.fillMaxSize())
                             else -> Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
